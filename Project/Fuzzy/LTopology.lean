@@ -22,10 +22,10 @@ instance {X L : Type*} [Order.Frame L] : FunLike (LTopology L X) (LSet L X) L wh
 namespace LTopology
 variable {L X : Type*} [Order.Frame L] (τ : LTopology L X) (A B : LSet L X)
 
-@[simp] theorem map_top : τ ⊤ = ⊤               := τ.map_top'
-@[simp] theorem map_bot : τ ⊥ = ⊤               := τ.map_bot'
-theorem map_inf         : τ A ⊓ τ B ≤ τ (A ⊓ B) := τ.map_inf' A B
-theorem map_sup : ∀ s, ⨅ A ∈ s, τ A ≤ τ (sSup s):= τ.map_sup'
+theorem map_top : τ ⊤ = ⊤                := τ.map_top'
+theorem map_bot : τ ⊥ = ⊤                := τ.map_bot'
+theorem map_inf : τ A ⊓ τ B ≤ τ (A ⊓ B)  := τ.map_inf' A B
+theorem map_sup : ∀ s, ⨅ A ∈ s, τ A ≤ τ (sSup s) := τ.map_sup'
 
 
 -- @[scoped simp]
@@ -33,7 +33,7 @@ def inner := λ B ↦ τ B ⊓ S B A
 scoped infixr:75 "ⁱ " => inner
 
 @[simp] theorem inner_apply : (τⁱ A) B = τ B ⊓ S B A := rfl
-theorem inner_top_top : (τⁱ ⊤) ⊤ = ⊤ := by simp
+theorem inner_top_top : (τⁱ ⊤) ⊤ = ⊤ := by simp [map_top]
 theorem inner_inf : τⁱ (A ⊓ B) = τⁱ A ⊓ τⁱ B := by
   funext
   simp only [Pi.inf_apply, inner_apply, S_right_inf]
@@ -53,7 +53,7 @@ theorem interior_top : τ ↓ⁱ ⊤ = ⊤ := by
   · simp
   · rw [Pi.top_apply]
     apply le_iSup_of_le ⊤
-    simp
+    simp [map_top]
 
 -- Нормальность: □(p ∧ q) ↔ □p ∧ □q
 theorem interior_inf : τ ↓ⁱ (A ⊓ B) = τ ↓ⁱ A ⊓ τ ↓ⁱ B := by
