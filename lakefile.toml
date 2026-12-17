@@ -9,3 +9,7 @@ rev = "v4.34.0"
 
 [[lean_lib]]
 name = "Seminars"
+
+[[lean_lib]]
+name = "Fuzzy"
+srcDir = "Project"
