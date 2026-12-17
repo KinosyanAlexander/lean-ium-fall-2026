@@ -17,6 +17,8 @@ theorem ι_inf {α β : L} :
 
 -- scoped instance : SMul L (LSet L X) where
 --   smul α A := ι α ⊓ A
+-- не стал так делать, так как могут пойти конфликты,
+-- если на конкретном L уже есть скалярное произведение.
 @[simp]
 def Lsmul (α : L) (A : LSet L X) := ι α ⊓ A
 scoped infixr:73 " •ᴸ " => Lsmul
@@ -25,7 +27,7 @@ scoped infixr:73 " •ᴸ " => Lsmul
 section Family
 variable {ϕ ψ : LFamily L X}
 
--- @[simp]
+-- Объединение L-семейства естественно продолжает классическое определение.
 def familyUnion (ϕ : LFamily L X) : LSet L X :=
   λ x ↦ ⨆ A : LSet L X, (ϕ A) ⊓ (A x)
 scoped prefix:75 "⋃ᶠ " => familyUnion
@@ -71,6 +73,7 @@ theorem supOf_le x : A x ≤ ⋁ A              := by simp [le_iSup]
 
 end Family
 
+-- Нечеткое отношение включения S.
 @[simp]
 def S (A B : LSet L X) := ⋀ (A ⇨ B)
 
@@ -78,27 +81,38 @@ section S
 variable {A B C D: LSet L X} {α : L} {x : X}
 
 theorem S_refl : S A A = ⊤ := by apply ge_antisymm <;> simp [S]
+
 theorem S_trans : S A B ⊓ S B C ≤ S A C := by
   unfold S; rw [infOf_inf]; apply infOf_mono
   exact himp_triangle A B C
+
 theorem S_right_mono (h : B ≤ C) : S A B ≤ S A C := by
   unfold S; apply infOf_mono; gcongr
+
 theorem S_le_right_iSup {ι : Type*} (f : ι → LSet L X) (i : ι):
   S B (f i) ≤ S B (⨆ i, f i) := S_right_mono (le_iSup f i)
+
 theorem S_right_inf : S A (B ⊓ C) = S A B ⊓ S A C := by
   unfold S; rw [infOf_inf, himp_inf_distrib]
+
 theorem S_left_antimono (h : C ≤ B) : S B A ≤ S C A := by
   unfold S; apply infOf_mono; gcongr
+
 theorem S_inf_le : S C A ⊓ S D B ≤ S (C ⊓ D) (A ⊓ B) := by
   rw [S_right_inf]
   gcongr <;> (apply S_left_antimono; order)
+
 theorem S_le : ι (S B A) ≤ (B ⇨ A) := by
   intro x; exact infOf_le x
+
 theorem S_mp : S B A •ᴸ B ≤ A := by
   simp only [Lsmul, ←le_himp_iff, S_le]
+
 theorem S_mp_apply : S B A ⊓ B x ≤ A x := by
   simp only [←le_himp_iff, S, ←Pi.himp_apply, infOf_le]
+
 theorem scalar_le_S_right_scalar : α ≤ S A (ι α) := by simp [S]
+
 theorem S_top_right : S A ⊤ = ⊤ := by simp [S]
 
 end S
